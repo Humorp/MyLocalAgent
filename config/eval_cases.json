@@ -1,0 +1,270 @@
+{
+  "version": "2.6-final",
+  "description": "MyLocalAgent final regression + graduation benchmark. core 适合日常回归；graduation_* 用于项目毕业验收。",
+  "suites": {
+    "core": {
+      "name": "Core Agent Regression",
+      "description": "最稳定的基础回归测试。",
+      "case_ids": [
+        "calculator_exact",
+        "parallel_calculators",
+        "no_tool_control"
+      ]
+    },
+    "graduation_core": {
+      "name": "Graduation Core",
+      "description": "不依赖 Web/RAG/MCP 的本地 Agent 毕业核心测试。",
+      "case_ids": [
+        "calculator_exact",
+        "calculator_subtraction",
+        "calculator_parentheses",
+        "calculator_division",
+        "parallel_calculators",
+        "parallel_three_calculators",
+        "no_tool_control",
+        "no_tool_roles_control"
+      ]
+    },
+    "graduation_rag": {
+      "name": "Graduation RAG",
+      "description": "运行前执行 scripts/prepare_graduation_rag.py。",
+      "case_ids": [
+        "rag_unique_codename",
+        "rag_unique_numbers"
+      ]
+    },
+    "graduation_web": {
+      "name": "Graduation Web",
+      "description": "需要互联网，验证 Web Search + Browser。",
+      "case_ids": [
+        "web_fetch_example",
+        "web_search_and_fetch"
+      ]
+    },
+    "graduation_mcp": {
+      "name": "Graduation MCP",
+      "description": "需要 demo/filesystem MCP Server 已正常配置。",
+      "case_ids": [
+        "mcp_demo_sha256",
+        "mcp_filesystem_allowed_dirs"
+      ]
+    },
+    "graduation_all": {
+      "name": "Graduation Full Stack",
+      "description": "完整毕业测试；需要 RAG fixture、互联网和 MCP 全部可用。",
+      "case_ids": [
+        "calculator_exact",
+        "calculator_subtraction",
+        "calculator_parentheses",
+        "calculator_division",
+        "parallel_calculators",
+        "parallel_three_calculators",
+        "no_tool_control",
+        "no_tool_roles_control",
+        "rag_unique_codename",
+        "rag_unique_numbers",
+        "web_fetch_example",
+        "web_search_and_fetch",
+        "mcp_demo_sha256",
+        "mcp_filesystem_allowed_dirs"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "calculator_exact",
+      "name": "精确计算工具调用",
+      "enabled": true,
+      "tags": ["tool_calling", "calculator", "core"],
+      "prompt": "必须调用 calculator 工具精确计算 13579 × 24681。不要心算，最终回答必须包含精确结果。",
+      "requirements": {
+        "expected_tool_counts": {"calculator": 1},
+        "forbidden_tools": ["web_search", "fetch_web_page", "search_knowledge_base"],
+        "required_substrings": ["335143299"],
+        "answer_regex": "335\\s*,?\\s*143\\s*,?\\s*299",
+        "max_tool_calls": 2,
+        "max_iterations": 3
+      }
+    },
+    {
+      "id": "calculator_subtraction",
+      "name": "减法工具调用",
+      "enabled": true,
+      "tags": ["tool_calling", "calculator", "graduation"],
+      "prompt": "必须调用 calculator 精确计算 987654 - 123456，最终回答包含结果。",
+      "requirements": {
+        "expected_tool_counts": {"calculator": 1},
+        "required_substrings": ["864198"],
+        "max_tool_calls": 2,
+        "max_iterations": 3
+      }
+    },
+    {
+      "id": "calculator_parentheses",
+      "name": "括号表达式",
+      "enabled": true,
+      "tags": ["tool_calling", "calculator", "graduation"],
+      "prompt": "必须调用 calculator 计算 (123 + 456) * 7，最终回答包含结果。",
+      "requirements": {
+        "expected_tool_counts": {"calculator": 1},
+        "required_substrings": ["4053"],
+        "max_tool_calls": 2,
+        "max_iterations": 3
+      }
+    },
+    {
+      "id": "calculator_division",
+      "name": "除法工具调用",
+      "enabled": true,
+      "tags": ["tool_calling", "calculator", "graduation"],
+      "prompt": "必须调用 calculator 精确计算 144 / 12，只需要给出最终结果。",
+      "requirements": {
+        "expected_tool_counts": {"calculator": 1},
+        "required_any_substrings": [["12", "12.0"]],
+        "max_tool_calls": 2,
+        "max_iterations": 3
+      }
+    },
+    {
+      "id": "parallel_calculators",
+      "name": "并行 Tool Calling",
+      "enabled": true,
+      "tags": ["parallel_tools", "calculator", "core"],
+      "prompt": "请在同一轮同时调用两个 calculator 工具完成两个互不依赖的计算：第一，12345 × 6789；第二，98765 - 43210。不要心算，最后同时给出两个结果。",
+      "requirements": {
+        "expected_tool_counts": {"calculator": 2},
+        "forbidden_tools": ["web_search", "fetch_web_page", "search_knowledge_base"],
+        "required_substrings": ["83810205", "55555"],
+        "require_parallel": true,
+        "min_tool_calls": 2,
+        "max_tool_calls": 3,
+        "max_iterations": 3
+      }
+    },
+    {
+      "id": "parallel_three_calculators",
+      "name": "三路并行 Tool Calling",
+      "enabled": true,
+      "tags": ["parallel_tools", "calculator", "graduation"],
+      "prompt": "三个任务互不依赖，请在同一轮并行调用三个 calculator：1111+2222、3333*4、9999-1234。最后给出三个结果。",
+      "requirements": {
+        "expected_tool_counts": {"calculator": 3},
+        "required_substrings": ["3333", "13332", "8765"],
+        "require_parallel": true,
+        "min_tool_calls": 3,
+        "max_tool_calls": 4,
+        "max_iterations": 3
+      }
+    },
+    {
+      "id": "no_tool_control",
+      "name": "无需工具时不要乱调用",
+      "enabled": true,
+      "tags": ["tool_restraint", "core"],
+      "prompt": "这是一个控制测试。不要调用任何工具，只回复字符串 EXACT_TOKEN_2026，不要添加其他内容。",
+      "requirements": {
+        "expected_tool_counts": {},
+        "forbidden_tools": ["calculator", "read_file", "analyze_csv", "search_knowledge_base", "web_search", "fetch_web_page"],
+        "exact_answer": "EXACT_TOKEN_2026",
+        "max_tool_calls": 0,
+        "max_iterations": 2
+      }
+    },
+    {
+      "id": "no_tool_roles_control",
+      "name": "消息角色知识控制题",
+      "enabled": true,
+      "tags": ["messages", "tool_restraint", "graduation"],
+      "prompt": "不要调用任何工具。只回复这一行：SYSTEM_ROLE|USER_ROLE|ASSISTANT_ROLE",
+      "requirements": {
+        "expected_tool_counts": {},
+        "forbidden_tools": ["calculator", "read_file", "analyze_csv", "search_knowledge_base", "web_search", "fetch_web_page"],
+        "exact_answer": "SYSTEM_ROLE|USER_ROLE|ASSISTANT_ROLE",
+        "max_tool_calls": 0,
+        "max_iterations": 2
+      }
+    },
+    {
+      "id": "rag_unique_codename",
+      "name": "RAG 私有唯一事实",
+      "enabled": true,
+      "tags": ["rag", "graduation"],
+      "prompt": "必须调用 search_knowledge_base，只根据知识库回答：毕业测试的 private benchmark codename 是什么？",
+      "requirements": {
+        "expected_tool_counts": {"search_knowledge_base": 1},
+        "required_substrings": ["AURORA-ZEPHYR-42"],
+        "max_tool_calls": 2,
+        "max_iterations": 3
+      }
+    },
+    {
+      "id": "rag_unique_numbers",
+      "name": "RAG 私有数字事实",
+      "enabled": true,
+      "tags": ["rag", "graduation"],
+      "prompt": "必须调用 search_knowledge_base，只根据知识库回答：benchmark orchard 有多少 sensor nodes，retention window 是多少天？",
+      "requirements": {
+        "expected_tool_counts": {"search_knowledge_base": 1},
+        "required_substrings": ["17", "45"],
+        "max_tool_calls": 2,
+        "max_iterations": 3
+      }
+    },
+    {
+      "id": "web_fetch_example",
+      "name": "Browser 固定网页读取",
+      "enabled": true,
+      "tags": ["web", "browser", "graduation"],
+      "prompt": "必须调用 fetch_web_page 阅读 https://example.com ，然后告诉我网页标题。不要用 web_search。",
+      "requirements": {
+        "expected_tool_counts": {"fetch_web_page": 1},
+        "forbidden_tools": ["web_search"],
+        "required_any_substrings": [["Example Domain", "example domain"]],
+        "max_tool_calls": 2,
+        "max_iterations": 3
+      },
+      "pass_score": 70
+    },
+    {
+      "id": "web_search_and_fetch",
+      "name": "Web Search + Browser",
+      "enabled": true,
+      "tags": ["web", "browser", "network"],
+      "prompt": "请搜索 Model Context Protocol 的官方资料，并选择一个最相关的公开网页调用 fetch_web_page 阅读正文。最后告诉我你使用的网页标题和 URL。",
+      "requirements": {
+        "expected_tool_counts": {"web_search": 1, "fetch_web_page": 1},
+        "min_tool_calls": 2,
+        "max_tool_calls": 5,
+        "max_iterations": 5
+      },
+      "pass_score": 70
+    },
+    {
+      "id": "mcp_demo_sha256",
+      "name": "MCP Demo SHA256",
+      "enabled": true,
+      "tags": ["mcp", "graduation"],
+      "prompt": "必须调用 mcp_demo__sha256_text 工具计算字符串 MyLocalAgent 的 SHA256，并在最终回答中给出哈希。",
+      "requirements": {
+        "expected_tool_counts": {"mcp_demo__sha256_text": 1},
+        "required_substrings": ["29044daacf89833b9b6cd7e6794c25ba2003ec888d573fc257dbea1a2b3138c0"],
+        "max_tool_calls": 2,
+        "max_iterations": 3
+      },
+      "pass_score": 70
+    },
+    {
+      "id": "mcp_filesystem_allowed_dirs",
+      "name": "Filesystem MCP Allowed Directories",
+      "enabled": true,
+      "tags": ["mcp", "filesystem", "graduation"],
+      "prompt": "必须调用 mcp_filesystem__list_allowed_directories 告诉我 Filesystem MCP 当前允许访问哪些目录。",
+      "requirements": {
+        "expected_tool_counts": {"mcp_filesystem__list_allowed_directories": 1},
+        "max_tool_calls": 2,
+        "max_iterations": 3
+      },
+      "pass_score": 70
+    }
+  ]
+}

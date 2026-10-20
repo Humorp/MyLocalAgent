@@ -1,0 +1,8 @@
+streamlit
+requests
+pandas
+numpy
+beautifulsoup4
+ddgs
+pypdf
+mcp>=2,<3

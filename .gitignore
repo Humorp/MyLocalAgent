@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime data
+data/logs/*
+!data/logs/.gitkeep
+data/evaluations/*
+!data/evaluations/.gitkeep
+data/uploads/*
+!data/uploads/.gitkeep
+data/mcp_workspace/*
+!data/mcp_workspace/hello.txt
+data/rag/*
+!data/rag/sources/
+data/rag/sources/*
+!data/rag/sources/.gitkeep
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.jsonl
+
+# Local models / large artifacts
+*.gguf
+*.safetensors
+*.bin
+models/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build / exports
+build/
+dist/
+release/
+MyLocalAgent_GitHub/

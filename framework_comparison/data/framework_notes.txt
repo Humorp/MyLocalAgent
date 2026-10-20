@@ -1,0 +1,9 @@
+MyLocalAgent 是一个本地 AI Agent 学习项目。
+
+Agent 模式：由大语言模型在多轮循环中决定是否调用工具；工具执行结果作为 tool message/observation 重新加入对话，再由模型继续推理或生成最终回答。
+
+Workflow 模式：由程序显式维护 State、Node、Edge 和 Conditional Routing。它适合步骤顺序、审核规则或业务约束比较固定的任务。
+
+RAG：Retrieval-Augmented Generation。文档先被切成 Chunk，再通过 Embedding 转成向量；用户问题也生成向量，用相似度检索最相关 Chunk，再把这些证据交给语言模型生成回答。
+
+MCP：Model Context Protocol 用统一协议连接 Agent Host 与外部 MCP Server，使工具可以通过 tools/list、tools/call 等机制动态发现与调用。

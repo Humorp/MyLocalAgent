@@ -1,0 +1,7 @@
+MyLocalAgent Graduation RAG Fixture
+
+The private benchmark codename is AURORA-ZEPHYR-42.
+The archival retention window is exactly 45 days.
+The benchmark orchard contains exactly 17 sensor nodes.
+
+These facts are intentionally synthetic and unique. They exist only so the graduation benchmark can verify that the Agent really used the RAG knowledge base instead of relying on model memory.

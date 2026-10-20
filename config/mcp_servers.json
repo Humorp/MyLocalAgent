@@ -1,0 +1,58 @@
+{
+  "mcpServers": {
+    "demo": {
+      "enabled": true,
+      "transport": "stdio",
+      "command": "${PYTHON}",
+      "args": [
+        "${PROJECT_ROOT}/mcp_servers/demo_server.py"
+      ],
+      "cwd": "${PROJECT_ROOT}",
+      "allowed": true,
+      "timeout": 15
+    },
+    "filesystem": {
+      "enabled": true,
+      "transport": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${PROJECT_ROOT}\\data\\mcp_workspace"
+      ],
+      "cwd": "${PROJECT_ROOT}",
+      "allowed": true,
+      "timeout": 30,
+      "tool_allowlist": [
+        "read_text_file",
+        "read_multiple_files",
+        "list_directory",
+        "list_directory_with_sizes",
+        "directory_tree",
+        "search_files",
+        "get_file_info",
+        "list_allowed_directories"
+      ]
+    },
+    "remote_demo": {
+      "enabled": false,
+      "transport": "streamable-http",
+      "url": "http://127.0.0.1:8765/mcp",
+      "allowed": true,
+      "timeout": 20,
+      "http_timeout": 20,
+      "terminate_on_close": true,
+      "auth": {
+        "type": "bearer",
+        "token_env": "MYLOCALAGENT_REMOTE_MCP_TOKEN"
+      },
+      "tool_allowlist": [
+        "remote_echo",
+        "whoami",
+        "server_time"
+      ]
+    }
+  }
+}

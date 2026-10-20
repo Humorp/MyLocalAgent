@@ -1,0 +1,6 @@
+smolagents[openai]
+llama-index-core
+llama-index-llms-ollama
+llama-index-embeddings-ollama
+langgraph
+langchain-ollama
